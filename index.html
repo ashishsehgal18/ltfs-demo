@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTFS PL Cross-Sell Journey — Live Demo</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --dark-bg: #0a0d14;
+  --dark-card: #111827;
+  --dark-border: #1e2d3d;
+  --neon-blue: #00d4ff;
+  --neon-green: #00ff9d;
+  --neon-orange: #ff7043;
+  --neon-purple: #a78bfa;
+  --text-primary: #e8f4fd;
+  --text-secondary: #8899aa;
+  --brand-blue: #1565c0;
+  --success: #10b981;
+  --warning: #f59e0b;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--dark-bg);
+  overflow: hidden;
+}
+
+/* ===================== SCENES ===================== */
+.scene {
+  position: fixed;
+  inset: 0;
+  top: 44px;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+.scene.active { opacity: 1; pointer-events: all; }
+
+/* ===================== NAV ===================== */
+#nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 44px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 14px;
+  background: rgba(10,13,20,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--dark-border);
+}
+.nav-logo {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--neon-blue);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.scene-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+  justify-content: center;
+}
+.scene-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--dark-border);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.scene-dot.active { background: var(--neon-blue); transform: scale(1.4); }
+.scene-dot.done { background: var(--neon-green); }
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--neon-blue);
+  color: var(--neon-blue);
+  padding: 3px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.nav-btn:hover { background: var(--neon-blue); color: #000; }
+.scene-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ===================== SCENE 0: NOSTRADAMUS ===================== */
+#scene-nostradamus {
+  background: var(--dark-bg);
+  flex-direction: column;
+}
+.nostra-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--dark-border);
+  flex-shrink: 0;
+}
+.nostra-logo {
+  font-size: 20px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--neon-blue) 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 4px;
+}
+.nostra-sub {
+  font-size: 10px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.live-badge {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--neon-green);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  animation: blink 1.4s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.nostra-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Customer profile LHS */
+.cust-profile {
+  width: 290px;
+  min-width: 290px;
+  border-right: 1px solid var(--dark-border);
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cust-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cust-avatar {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-blue), #7c4dff);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.cust-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.cust-meta { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+
+.pcard {
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.pcard-title {
+  font-size: 9px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 7px;
+}
+.prow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 11px;
+}
+.prow .lbl { color: var(--text-secondary); }
+.prow .val { color: var(--text-primary); font-weight: 600; }
+.prow .val.green { color: var(--neon-green); }
+.prow .val.blue { color: var(--neon-blue); }
+
+.repay-bar {
+  height: 5px;
+  background: var(--dark-border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+.repay-fill {
+  height: 100%;
+  background: var(--neon-green);
+  border-radius: 3px;
+  width: 0%;
+  transition: width 1.8s ease 0.3s;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.tag {
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1px solid;
+  font-weight: 600;
+}
+.tag.b { color: var(--neon-blue); border-color: var(--neon-blue); background: rgba(0,212,255,0.08); }
+.tag.g { color: var(--neon-green); border-color: var(--neon-green); background: rgba(0,255,157,0.08); }
+.tag.o { color: var(--neon-orange); border-color: var(--neon-orange); background: rgba(255,112,67,0.08); }
+
+/* Nostradamus RHS panels */
+.nostra-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+.panels-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1px;
+  background: var(--dark-border);
+  overflow: hidden;
+  min-height: 0;
+}
+.dpanel {
+  background: var(--dark-card);
+  padding: 12px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.dpanel.show { opacity: 1; transform: translateY(0); }
+.dpanel-title {
+  font-size: 9px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Mini SVG chart */
+.mini-chart {
+  height: 50px;
+  margin-bottom: 6px;
+}
+.mini-chart svg { width: 100%; height: 100%; }
+
+.sitem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.sitem.show { opacity: 1; transform: translateX(0); }
+.sitem .sval { margin-left: auto; font-weight: 700; font-size: 11px; }
+.sval.up { color: var(--neon-green); }
+.sval.alert { color: var(--neon-orange); }
+.sval.blue { color: var(--neon-blue); }
+
+/* Travel alert bar */
+.travel-bar {
+  border-top: 1px solid var(--dark-border);
+  padding: 10px 14px;
+  flex-shrink: 0;
+}
+.travel-alert {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255,112,67,0.07);
+  border: 1px solid rgba(255,112,67,0.35);
+  border-radius: 8px;
+  padding: 12px 16px;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: all 0.6s;
+}
+.travel-alert.show { opacity: 1; transform: scale(1); }
+.travel-pulse {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--neon-orange);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  animation: tpulse 2s infinite;
+}
+@keyframes tpulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,112,67,0.5); }
+  50% { box-shadow: 0 0 0 14px rgba(255,112,67,0); }
+}
+.travel-txt .t1 { font-size: 13px; font-weight: 700; color: var(--neon-orange); margin-bottom: 3px; }
+.travel-txt .t2 { font-size: 11px; color: var(--text-secondary); }
+.trigger-chip {
+  margin-left: auto;
+  background: var(--neon-orange);
+  color: #000;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+/* Offer creation modal */
+.offer-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,13,20,0.88);
+  backdrop-filter: blur(6px);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.offer-modal-bg.show { opacity: 1; pointer-events: all; }
+.offer-modal {
+  background: var(--dark-card);
+  border: 1px solid var(--neon-blue);
+  border-radius: 14px;
+  padding: 32px;
+  text-align: center;
+  max-width: 380px;
+  width: 90%;
+}
+.om-icon { font-size: 42px; margin-bottom: 12px; }
+.om-title { font-size: 17px; font-weight: 800; color: var(--neon-blue); margin-bottom: 6px; }
+.om-sub { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+.om-amount { font-size: 30px; font-weight: 900; color: var(--neon-green); margin: 10px 0; }
+.om-detail { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
+.btn-primary {
+  display: inline-block;
+  margin-top: 18px;
+  background: linear-gradient(135deg, #1565c0, #7c4dff);
+  color: #fff;
+  border: none;
+  padding: 11px 28px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(21,101,192,0.4); }
+
+/* ===================== SCENE 1: WHATSAPP ===================== */
+#scene-whatsapp {
+  background: radial-gradient(ellipse at 50% 40%, #0d1b2a 0%, #020508 100%);
+  align-items: center;
+  justify-content: center;
+}
+.phone-wrap {
+  position: relative;
+}
+.phone {
+  width: 330px;
+  height: 660px;
+  background: #141424;
+  border-radius: 38px;
+  border: 3px solid #2a3060;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.04);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.phone-notch {
+  height: 22px;
+  background: #141424;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 2px;
+  flex-shrink: 0;
+}
+.notch-pill {
+  width: 100px;
+  height: 12px;
+  background: #0f0f1e;
+  border-radius: 0 0 8px 8px;
+  border: 2px solid #2a3060;
+  border-top: none;
+}
+.wa-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #0b141a;
+  overflow: hidden;
+}
+.wa-hdr {
+  background: #1f2c34;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.wa-av {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1565c0, #7c4dff);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #fff; font-weight: 700;
+  flex-shrink: 0;
+}
+.wa-nm { font-size: 13px; color: #e9edef; font-weight: 600; }
+.wa-st { font-size: 10px; color: #8696a0; }
+.wa-body {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.wa-bubble {
+  background: #1e2e37;
+  border-radius: 0 10px 10px 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #e9edef;
+  line-height: 1.55;
+  max-width: 88%;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.5s ease;
+}
+.wa-bubble.show { opacity: 1; transform: translateY(0); }
+.wa-time { font-size: 9px; color: #8696a0; text-align: right; margin-top: 5px; }
+.wa-cta-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  background: #00a884;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.wa-cta-btn:hover { background: #00c99e; }
+.wa-cta-btn:active { transform: scale(0.97); }
+.wa-ftr {
+  background: #1f2c34;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.wa-inp {
+  flex: 1;
+  background: #2a3942;
+  border: none;
+  border-radius: 18px;
+  padding: 7px 12px;
+  color: #8696a0;
+  font-size: 11px;
+}
+.wa-send {
+  width: 32px; height: 32px;
+  background: #00a884;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px;
+}
+
+/* ===================== TRANSITION ===================== */
+#transition-layer {
+  position: fixed;
+  inset: 0;
+  background: #0a0d14;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+#transition-layer.show { opacity: 1; pointer-events: all; }
+.t-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid rgba(0,212,255,0.15);
+  border-top-color: var(--neon-blue);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.t-text { font-size: 14px; color: var(--neon-blue); text-align: center; }
+.t-sub { font-size: 11px; color: var(--text-secondary); text-align: center; }
+
+/* ===================== SCENE 2: PLANET APP ===================== */
+#scene-planet {
+  background: #eef2f7;
+  flex-direction: column;
+}
+.planet-hdr {
+  background: #fff;
+  padding: 0 20px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+}
+.planet-logo { font-size: 19px; font-weight: 900; color: #1565c0; letter-spacing: -0.5px; }
+.planet-logo span { color: #7c4dff; }
+.planet-tagline { font-size: 10px; color: #718096; }
+.planet-user {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: #2d3748; font-weight: 600;
+}
+.planet-av {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1565c0, #7c4dff);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; font-weight: 700;
+}
+.planet-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Offer panel */
+.offer-panel {
+  width: 370px;
+  min-width: 370px;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.op-hdr {
+  background: linear-gradient(135deg, #1565c0 0%, #1976d2 100%);
+  color: #fff;
+  padding: 18px 20px;
+  flex-shrink: 0;
+}
+.op-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+.op-sub { font-size: 10px; opacity: 0.75; margin-bottom: 8px; }
+.op-ai-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,0.15);
+  padding: 2px 9px; border-radius: 10px;
+  font-size: 9px; font-weight: 700;
+}
+.op-body { padding: 16px; flex: 1; }
+
+.hero-amount {
+  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+  border: 2px solid #1565c0;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.ha-lbl { font-size: 9px; color: #718096; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.ha-val {
+  font-size: 28px;
+  font-weight: 900;
+  color: #1565c0;
+  transition: all 0.5s;
+  line-height: 1.2;
+}
+.ha-note { font-size: 10px; color: #718096; margin-top: 3px; }
+
+.ofields { display: flex; flex-direction: column; gap: 8px; }
+.ofield {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  transition: all 0.4s;
+}
+.ofield.flash {
+  background: #f0fff4;
+  border-color: #48bb78;
+  animation: oflash 0.7s ease;
+}
+@keyframes oflash { 0%{background:#c6f6d5} 100%{background:#f0fff4} }
+.of-lbl { font-size: 10px; color: #718096; margin-bottom: 2px; }
+.of-val { font-size: 13px; font-weight: 700; color: #2d3748; transition: all 0.4s; }
+.of-val.pending { color: #a0aec0; font-weight: 400; font-style: italic; font-size: 11px; }
+.of-val.green { color: #2f855a; }
+.of-val.strike { text-decoration: line-through; color: #a0aec0; font-size: 11px; }
+
+.obadge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 9px; font-weight: 700;
+  padding: 2px 7px; border-radius: 10px;
+  margin-top: 3px;
+  opacity: 0; transform: translateY(3px);
+  transition: all 0.4s;
+}
+.obadge.show { opacity: 1; transform: translateY(0); }
+.obadge.loyalty { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.obadge.relation { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+
+.ostatus {
+  margin-top: 14px;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  opacity: 0;
+  transition: all 0.5s;
+}
+.ostatus.show { opacity: 1; }
+.ostatus.approved {
+  background: linear-gradient(135deg, #f0fff4, #e6fffa);
+  border: 2px solid #38a169;
+}
+.os-icon { font-size: 30px; margin-bottom: 6px; }
+.os-title { font-size: 15px; font-weight: 800; color: #2f855a; margin-bottom: 3px; }
+.os-detail { font-size: 11px; color: #718096; }
+
+/* Chat panel */
+.chat-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f0f4f8;
+  overflow: hidden;
+  min-width: 0;
+  position: relative;
+}
+.chat-hdr {
+  background: #fff;
+  padding: 12px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.bot-av {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1565c0, #7c4dff);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+}
+.bot-name { font-size: 13px; font-weight: 700; color: #2d3748; }
+.bot-st { font-size: 10px; color: #38a169; }
+.bot-badge {
+  margin-left: auto;
+  background: linear-gradient(135deg, #1565c0, #7c4dff);
+  color: #fff; font-size: 9px; font-weight: 700;
+  padding: 3px 9px; border-radius: 10px;
+}
+
+.chat-msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-behavior: smooth;
+}
+
+.cmsg {
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: all 0.4s;
+  max-width: 82%;
+}
+.cmsg.show { opacity: 1; transform: translateY(0); }
+.cmsg.bot { align-self: flex-start; }
+.cmsg.cust { align-self: flex-end; flex-direction: row-reverse; }
+
+.cmsg-av {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.cmsg.bot .cmsg-av { background: linear-gradient(135deg, #1565c0, #7c4dff); color: #fff; }
+.cmsg.cust .cmsg-av { background: #dde4ed; }
+
+.cmsg-bbl {
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.cmsg.bot .cmsg-bbl {
+  background: #fff;
+  color: #2d3748;
+  border: 1px solid #e2e8f0;
+  border-radius: 0 12px 12px 12px;
+}
+.cmsg.cust .cmsg-bbl {
+  background: #1565c0;
+  color: #fff;
+  border-radius: 12px 0 12px 12px;
+}
+
+/* Typing indicator */
+.typing-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  padding: 0 18px 8px;
+  flex-shrink: 0;
+}
+.typing-row.show { opacity: 1; }
+.typing-bbl {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0 10px 10px 10px;
+  padding: 9px 13px;
+  display: flex; gap: 4px; align-items: center;
+}
+.tdot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #a0aec0;
+  animation: tbounce 1.2s infinite;
+}
+.tdot:nth-child(2) { animation-delay: 0.2s; }
+.tdot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes tbounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+/* Backend flash popup */
+.be-flash {
+  position: absolute;
+  top: 64px; right: 16px;
+  background: #1a1a2e;
+  border: 1px solid var(--neon-blue);
+  border-radius: 8px;
+  padding: 9px 13px;
+  z-index: 100;
+  max-width: 210px;
+  opacity: 0; transform: translateY(-4px);
+  transition: all 0.3s;
+}
+.be-flash.show { opacity: 1; transform: translateY(0); }
+.be-title { font-size: 9px; font-weight: 800; color: var(--neon-blue); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+.be-item { font-size: 10px; color: var(--text-secondary); padding: 1px 0; }
+.be-item.ok { color: var(--neon-green); font-weight: 700; }
+
+.chat-ftr {
+  background: #fff;
+  padding: 10px 16px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.chat-inp {
+  flex: 1;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 7px 13px;
+  font-size: 11px;
+  color: #718096;
+  background: #f7fafc;
+  outline: none;
+}
+.chat-send {
+  width: 33px; height: 33px;
+  background: #1565c0;
+  border-radius: 50%; border: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px; cursor: pointer;
+}
+
+/* ===================== SCENE 3: END ===================== */
+#scene-end {
+  background: var(--dark-bg);
+  align-items: center;
+  justify-content: center;
+}
+.end-card {
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 16px;
+  padding: 36px;
+  text-align: center;
+  max-width: 480px;
+  width: 90%;
+}
+.end-icon { font-size: 46px; margin-bottom: 14px; }
+.end-title { font-size: 22px; font-weight: 900; color: var(--text-primary); margin-bottom: 8px; }
+.end-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 22px; }
+.end-pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.end-pill {
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.25);
+  color: var(--neon-blue);
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.btn-restart {
+  background: transparent;
+  border: 1px solid var(--neon-blue);
+  color: var(--neon-blue);
+  padding: 9px 22px; border-radius: 8px;
+  font-size: 12px; cursor: pointer; transition: all 0.2s;
+}
+.btn-restart:hover { background: var(--neon-blue); color: #000; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--dark-border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div id="nav">
+  <div class="nav-logo">LTFS · PL Cross-Sell</div>
+  <div class="scene-dots">
+    <div class="scene-dot active" onclick="goScene(0)" title="Nostradamus"></div>
+    <div class="scene-dot" onclick="goScene(1)" title="WhatsApp"></div>
+    <div class="scene-dot" onclick="goScene(2)" title="Planet App"></div>
+    <div class="scene-dot" onclick="goScene(3)" title="End"></div>
+  </div>
+  <div class="scene-label" id="scene-label">Signal Engine</div>
+  <button class="nav-btn" onclick="nextScene()">Next →</button>
+</div>
+
+<!-- ==================== SCENE 0: NOSTRADAMUS ==================== -->
+<div class="scene active" id="scene-nostradamus">
+  <div class="nostra-topbar">
+    <div>
+      <div class="nostra-logo">NOSTRADAMUS</div>
+      <div class="nostra-sub">Real-time Cross-sell Signal Engine &nbsp;·&nbsp; L&amp;T Finance Services</div>
+    </div>
+    <div class="live-badge"><div class="live-dot"></div>LIVE MONITORING</div>
+  </div>
+
+  <div class="nostra-body">
+    <!-- Customer Profile LHS -->
+    <div class="cust-profile">
+      <div class="cust-header">
+        <div class="cust-avatar">A</div>
+        <div>
+          <div class="cust-name">Arjun Sharma</div>
+          <div class="cust-meta">Age 32 &nbsp;·&nbsp; Software Engineer &nbsp;·&nbsp; Bangalore</div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-title">Active Product</div>
+        <div class="prow"><span class="lbl">Product</span><span class="val blue">Two-Wheeler Loan</span></div>
+        <div class="prow"><span class="lbl">Status</span><span class="val green">Active ●</span></div>
+        <div class="prow"><span class="lbl">Disbursed</span><span class="val">March 2024</span></div>
+        <div class="prow"><span class="lbl">Vintage</span><span class="val">24 months</span></div>
+        <div class="prow"><span class="lbl">Outstanding</span><span class="val">₹42,000</span></div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-title">Repayment History</div>
+        <div class="prow"><span class="lbl">On-time EMIs</span><span class="val green">24 / 24 ✓</span></div>
+        <div class="repay-bar"><div class="repay-fill" id="repay-fill"></div></div>
+        <div style="font-size:9px;color:#8899aa;text-align:right;margin-top:3px;">100% on-time</div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-title">Income Profile</div>
+        <div class="prow"><span class="lbl">Monthly Salary</span><span class="val green">₹85,000 ↑</span></div>
+        <div class="prow"><span class="lbl">YoY Growth</span><span class="val green">+18%</span></div>
+        <div class="prow"><span class="lbl">Employer</span><span class="val">TechCorp India Ltd.</span></div>
+        <div class="prow"><span class="lbl">Salary Credits</span><span class="val green">Regular ↑</span></div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-title">Behaviour Tags</div>
+        <div class="tag-row">
+          <span class="tag b">Digital Active</span>
+          <span class="tag g">100% On-time</span>
+          <span class="tag o">Travel Affinity</span>
+          <span class="tag b">High Spender</span>
+          <span class="tag g">EMI Calc User</span>
+          <span class="tag o">Vacation Season</span>
+        </div>
+      </div>
+
+      <div class="pcard" style="border-color: rgba(0,212,255,0.3);">
+        <div class="pcard-title" style="color:var(--neon-blue);">Customer Graph — Live</div>
+        <div id="live-tick" style="font-size:9px;color:#8899aa;font-family:monospace;">Updating real-time...</div>
+        <svg id="live-graph" viewBox="0 0 230 40" style="width:100%;height:40px;margin-top:4px;">
+          <polyline id="lg-line" points="" fill="none" stroke="var(--neon-blue)" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Nostradamus Panels RHS -->
+    <div class="nostra-right">
+      <div class="panels-grid">
+
+        <!-- Income Signals -->
+        <div class="dpanel" id="p-income">
+          <div class="dpanel-title">💰 Income &amp; Financial Signals</div>
+          <div class="mini-chart">
+            <svg viewBox="0 0 220 44" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00ff9d" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#00ff9d" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path id="inc-area" d="M5,38 L38,34 L71,30 L104,24 L137,18 L170,10 L205,4 L205,38 Z" fill="url(#g1)"/>
+              <polyline id="inc-line" points="5,38 38,34 71,30 104,24 137,18 170,10 205,4"
+                fill="none" stroke="#00ff9d" stroke-width="2"
+                stroke-dasharray="400" stroke-dashoffset="400">
+                <animate attributeName="stroke-dashoffset" from="400" to="0" dur="1.4s" fill="freeze" begin="0.3s"/>
+              </polyline>
+              <text x="5" y="43" fill="#8899aa" font-size="7">6m ago</text>
+              <text x="170" y="43" fill="#8899aa" font-size="7">Today</text>
+            </svg>
+          </div>
+          <div class="sitem" id="si1"><span>📈 Salary credit trend</span><span class="sval up">↑ +18% YoY</span></div>
+          <div class="sitem" id="si2"><span>💳 High-value transactions</span><span class="sval alert">↑ 40% MoM</span></div>
+          <div class="sitem" id="si3"><span>🛍️ Discretionary spend</span><span class="sval alert">Elevated</span></div>
+        </div>
+
+        <!-- Credit Bureau -->
+        <div class="dpanel" id="p-bureau">
+          <div class="dpanel-title">🏦 Credit Bureau Signals</div>
+          <div class="mini-chart">
+            <svg viewBox="0 0 220 44" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M5,36 L38,32 L71,28 L104,22 L137,16 L170,8 L205,3 L205,38 Z" fill="url(#g2)"/>
+              <polyline points="5,36 38,32 71,28 104,22 137,16 170,8 205,3"
+                fill="none" stroke="#00d4ff" stroke-width="2"
+                stroke-dasharray="400" stroke-dashoffset="400">
+                <animate attributeName="stroke-dashoffset" from="400" to="0" dur="1.4s" fill="freeze" begin="0.7s"/>
+              </polyline>
+              <text x="5" y="43" fill="#8899aa" font-size="7">720</text>
+              <text x="170" y="43" fill="#8899aa" font-size="7">758 today</text>
+            </svg>
+          </div>
+          <div class="sitem" id="si4"><span>⬆️ Credit score</span><span class="sval up">720 → 758</span></div>
+          <div class="sitem" id="si5"><span>✅ Eligibility band</span><span class="sval up">Expanded</span></div>
+          <div class="sitem" id="si6"><span>🟢 Delinquencies</span><span class="sval up">Zero across products</span></div>
+        </div>
+
+        <!-- Digital Behaviour -->
+        <div class="dpanel" id="p-digital">
+          <div class="dpanel-title">📱 Digital Behaviour</div>
+          <div class="sitem" id="si7"><span>🔐 App logins (30d)</span><span class="sval up">↑ 3x spike</span></div>
+          <div class="sitem" id="si8"><span>🧮 EMI calculator</span><span class="sval alert">3x in 7 days</span></div>
+          <div class="sitem" id="si9"><span>✈️ Travel searches</span><span class="sval alert">Goa, Maldives</span></div>
+          <div class="sitem" id="si10"><span>🏨 Hotel browsing</span><span class="sval alert">Elevated ↑</span></div>
+          <div class="sitem" id="si11"><span>🌐 Forex inquiry</span><span class="sval alert">1 search detected</span></div>
+        </div>
+
+        <!-- Model Scores -->
+        <div class="dpanel" id="p-model">
+          <div class="dpanel-title">🤖 Propensity &amp; Model Scores</div>
+          <div class="sitem" id="si12"><span>🎯 PL Propensity Score</span><span class="sval up">HIGH — P1</span></div>
+          <div class="sitem" id="si13"><span>🛡️ Risk Band</span><span class="sval up">A+ Prime</span></div>
+          <div class="sitem" id="si14"><span>⚡ Trigger Type</span><span class="sval alert">Travel Need (ML)</span></div>
+          <div class="sitem" id="si15"><span>💼 Eligible Offer Range</span><span class="sval blue">₹3L – ₹10L</span></div>
+          <div class="sitem" id="si16"><span>📊 Spend Deviation</span><span class="sval alert">+2.4σ vs baseline</span></div>
+        </div>
+
+      </div>
+
+      <!-- Travel Signal Alert -->
+      <div class="travel-bar">
+        <div class="travel-alert" id="travel-alert">
+          <div class="travel-pulse">✈️</div>
+          <div class="travel-txt">
+            <div class="t1">TRAVEL SEASON SIGNAL DETECTED — TRIGGER ACTIVATED</div>
+            <div class="t2">Arjun browsing Goa &amp; Maldives packages. April vacation window approaching. High discretionary spend cluster. PL need inferred. Offer mart updated.</div>
+          </div>
+          <div class="trigger-chip">P1 TRIGGER</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Offer creation modal -->
+<div class="offer-modal-bg" id="offer-modal">
+  <div class="offer-modal">
+    <div class="om-icon">🎯</div>
+    <div class="om-title">Personalized Offer Ready</div>
+    <div class="om-sub">Triggered by: Travel season spend + income growth + clean repayment history</div>
+    <div class="om-amount">Up to ₹10,00,000</div>
+    <div class="om-detail">
+      Starting rate: 13.5% p.a. &nbsp;·&nbsp; Tenure: 24–48 months<br>
+      <span style="color:var(--neon-green);font-weight:700;">Dispatching via WhatsApp now...</span>
+    </div>
+    <button class="btn-primary" onclick="goToWA()">View WhatsApp Outreach →</button>
+  </div>
+</div>
+
+<!-- ==================== SCENE 1: WHATSAPP ==================== -->
+<div class="scene" id="scene-whatsapp">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"><div class="notch-pill"></div></div>
+      <div class="wa-screen">
+        <div class="wa-hdr">
+          <div style="font-size:16px;color:#00a884;margin-right:2px;">‹</div>
+          <div class="wa-av">LT</div>
+          <div>
+            <div class="wa-nm">L&amp;T Finance</div>
+            <div class="wa-st">Verified Business · Online</div>
+          </div>
+        </div>
+        <div class="wa-body">
+          <div class="wa-bubble" id="wa-bubble">
+            Hi <strong>Arjun</strong>, 🙏<br><br>
+            Thank you for being our valued customer.<br><br>
+            We noticed you've been exploring some exciting travel plans — and your <strong>stellar repayment record</strong> speaks volumes!<br><br>
+            You're eligible for a <strong>Pre-Approved Personal Loan</strong> of up to <strong>₹10,00,000</strong> at a <strong>special relationship rate</strong>.<br><br>
+            Funds credited in just <strong>10 minutes</strong> ⚡<br>
+            <div class="wa-time">10:47 AM ✓✓</div>
+            <button class="wa-cta-btn" onclick="goToPlanet()">✈️ Apply Now on Planet App</button>
+          </div>
+        </div>
+        <div class="wa-ftr">
+          <input class="wa-inp" placeholder="Type a message" disabled/>
+          <div class="wa-send">➤</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Transition overlay -->
+<div id="transition-layer">
+  <div class="t-spinner"></div>
+  <div class="t-text">Redirecting securely to Planet App...</div>
+  <div class="t-sub">Opening your personalized offer</div>
+</div>
+
+<!-- ==================== SCENE 2: PLANET APP ==================== -->
+<div class="scene" id="scene-planet">
+  <div class="planet-hdr">
+    <div>
+      <div class="planet-logo">planet<span>app</span></div>
+      <div class="planet-tagline">by L&amp;T Finance · Your Smart Finance Companion</div>
+    </div>
+    <div class="planet-user">
+      <div class="planet-av">A</div>
+      Arjun Sharma
+    </div>
+  </div>
+
+  <div class="planet-body">
+
+    <!-- Offer Panel LHS -->
+    <div class="offer-panel">
+      <div class="op-hdr">
+        <div class="op-title">Your Pre-Approved Personal Loan</div>
+        <div class="op-sub">Curated using your existing LTFS relationship · Updates in real-time</div>
+        <div class="op-ai-tag">🤖 AI-Powered Offer Engine</div>
+      </div>
+      <div class="op-body">
+        <div class="hero-amount">
+          <div class="ha-lbl">Eligible Loan Amount</div>
+          <div class="ha-val" id="ha-val">Up to ₹10,00,000</div>
+          <div class="ha-note" id="ha-note">Adjust via chat on the right</div>
+        </div>
+
+        <div class="ofields">
+          <div class="ofield" id="of-amount">
+            <div>
+              <div class="of-lbl">Selected Amount</div>
+              <div class="of-val pending" id="v-amount">— Pending selection</div>
+            </div>
+          </div>
+          <div class="ofield" id="of-tenure">
+            <div>
+              <div class="of-lbl">Loan Tenure</div>
+              <div class="of-val pending" id="v-tenure">— Pending selection</div>
+            </div>
+          </div>
+          <div class="ofield" id="of-rate">
+            <div>
+              <div class="of-lbl">Interest Rate</div>
+              <div class="of-val" id="v-rate">13.5% p.a.</div>
+              <div class="obadge loyalty" id="badge-rate">⭐ Loyalty Rate Applied</div>
+            </div>
+          </div>
+          <div class="ofield" id="of-emi">
+            <div>
+              <div class="of-lbl">Monthly EMI</div>
+              <div class="of-val pending" id="v-emi">— Will calculate</div>
+            </div>
+          </div>
+          <div class="ofield" id="of-fee">
+            <div>
+              <div class="of-lbl">Processing Fee</div>
+              <div class="of-val" id="v-fee">1.5% (₹9,000)</div>
+              <div class="obadge relation" id="badge-fee">🎁 Relationship Benefit</div>
+            </div>
+          </div>
+          <div class="ofield" id="of-kyc">
+            <div>
+              <div class="of-lbl">KYC / Documentation</div>
+              <div class="of-val green" id="v-kyc">Pre-filled ✓</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:9px;color:#718096;line-height:1.6;">From TW Loan<br>Income verified<br>Address on file</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ostatus" id="o-status">
+          <div class="os-icon">🎉</div>
+          <div class="os-title">Loan Approved!</div>
+          <div class="os-detail">Disbursal in progress · Funds in 10 minutes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Panel RHS -->
+    <div class="chat-panel">
+      <div class="chat-hdr">
+        <div class="bot-av">🤖</div>
+        <div>
+          <div class="bot-name">LTFS AI Assistant</div>
+          <div class="bot-st">● Online · Ready to help</div>
+        </div>
+        <div class="bot-badge">Powered by AI</div>
+      </div>
+
+      <div class="chat-msgs" id="chat-msgs"></div>
+
+      <!-- Backend flash -->
+      <div class="be-flash" id="be-flash">
+        <div class="be-title" id="be-title">Checking Offer Mart</div>
+        <div class="be-item" id="be-line1">Querying pricing rules...</div>
+        <div class="be-item ok" id="be-line2">Best rate identified</div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-row" id="typing-row">
+        <div class="cmsg-av" style="background:linear-gradient(135deg,#1565c0,#7c4dff);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">🤖</div>
+        <div class="typing-bbl">
+          <div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>
+        </div>
+      </div>
+
+      <div class="chat-ftr">
+        <input class="chat-inp" placeholder="Conversation handled by AI assistant..." disabled/>
+        <button class="chat-send">➤</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== SCENE 3: END ==================== -->
+<div class="scene" id="scene-end">
+  <div class="end-card">
+    <div class="end-icon">🚀</div>
+    <div class="end-title">Journey Complete</div>
+    <div class="end-sub">
+      Arjun received his <strong style="color:#e8f4fd;">₹6,00,000 Personal Loan</strong> with a reduced interest rate of <strong style="color:var(--neon-green);">13.0%</strong> and <strong style="color:var(--neon-green);">zero processing fee</strong> — all through a seamless WhatsApp → Planet App AI-driven flow.<br><br>
+      <strong style="color:var(--neon-green);">Disbursed in under 10 minutes.</strong>
+    </div>
+    <div class="end-pills">
+      <span class="end-pill">Need-based trigger</span>
+      <span class="end-pill">Travel signal (ML)</span>
+      <span class="end-pill">Real-time negotiation</span>
+      <span class="end-pill">AI offer engine</span>
+      <span class="end-pill">Zero paperwork</span>
+      <span class="end-pill">Instant digital closure</span>
+    </div>
+    <button class="btn-restart" onclick="restartDemo()">↺ Restart Demo</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const SCENES = ['scene-nostradamus','scene-whatsapp','scene-planet','scene-end'];
+const LABELS = ['Signal Engine','WhatsApp Outreach','Planet App — AI Chat','Journey Complete'];
+let current = 0;
+let convStarted = false;
+let liveGraphTimer = null;
+let livePoints = [];
+
+const offer = { amount: 0, tenure: 0, rate: 13.5, emi: 0, fee: 9000 };
+
+function emi(P, r, n) {
+  const mr = r / 12 / 100;
+  return Math.round(P * mr * Math.pow(1+mr,n) / (Math.pow(1+mr,n)-1));
+}
+
+function fmt(n) {
+  return n.toLocaleString('en-IN');
+}
+
+// ============================================================
+// SCENE MANAGEMENT
+// ============================================================
+function goScene(idx) {
+  current = idx;
+  SCENES.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.scene-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === idx);
+    d.classList.toggle('done', i < idx);
+  });
+  document.getElementById('scene-label').textContent = LABELS[idx];
+  if (idx === 0) initNostradamus();
+  if (idx === 1) initWA();
+  if (idx === 2 && !convStarted) { convStarted = true; setTimeout(startConv, 900); }
+}
+
+function nextScene() {
+  if (current < SCENES.length - 1) goScene(current + 1);
+}
+
+// ============================================================
+// NOSTRADAMUS INIT
+// ============================================================
+function initNostradamus() {
+  // Repayment bar
+  setTimeout(() => document.getElementById('repay-fill').style.width = '100%', 200);
+
+  // Animate panels
+  const panels = ['p-income','p-bureau','p-digital','p-model'];
+  panels.forEach((id, pi) => {
+    setTimeout(() => {
+      document.getElementById(id).classList.add('show');
+      const items = document.querySelectorAll(`#${id} .sitem`);
+      items.forEach((s, si) => setTimeout(() => s.classList.add('show'), si * 180));
+    }, 300 + pi * 600);
+  });
+
+  // Travel alert
+  setTimeout(() => document.getElementById('travel-alert').classList.add('show'), 3200);
+
+  // Offer modal
+  setTimeout(() => document.getElementById('offer-modal').classList.add('show'), 5200);
+
+  // Live customer graph animation
+  startLiveGraph();
+}
+
+function startLiveGraph() {
+  clearInterval(liveGraphTimer);
+  livePoints = [20, 22, 19, 25, 21, 24, 28, 26, 30, 27];
+  renderLiveGraph();
+  liveGraphTimer = setInterval(() => {
+    const last = livePoints[livePoints.length - 1];
+    const next = Math.max(5, Math.min(38, last + (Math.random() * 6 - 3)));
+    livePoints.push(next);
+    if (livePoints.length > 20) livePoints.shift();
+    renderLiveGraph();
+    const tick = document.getElementById('live-tick');
+    if (tick) tick.textContent = `Updated: ${new Date().toLocaleTimeString('en-IN')}`;
+  }, 800);
+}
+
+function renderLiveGraph() {
+  const svg = document.getElementById('lg-line');
+  if (!svg) return;
+  const w = 230, h = 40;
+  const n = livePoints.length;
+  const pts = livePoints.map((y, i) => `${Math.round((i/(n-1))*(w-10)+5)},${Math.round(h - y)}`).join(' ');
+  svg.setAttribute('points', pts);
+}
+
+function goToWA() {
+  document.getElementById('offer-modal').classList.remove('show');
+  setTimeout(() => goScene(1), 400);
+}
+
+// ============================================================
+// WHATSAPP INIT
+// ============================================================
+function initWA() {
+  setTimeout(() => document.getElementById('wa-bubble').classList.add('show'), 500);
+}
+
+function goToPlanet() {
+  const tl = document.getElementById('transition-layer');
+  tl.classList.add('show');
+  setTimeout(() => {
+    goScene(2);
+    setTimeout(() => tl.classList.remove('show'), 500);
+  }, 1800);
+}
+
+// ============================================================
+// CHAT ENGINE
+// ============================================================
+const msgs = document.getElementById('chat-msgs');
+const typRow = document.getElementById('typing-row');
+
+function scroll() {
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function addMsg(who, text, delayMs = 0) {
+  await wait(delayMs);
+  const wrap = document.createElement('div');
+  wrap.className = `cmsg ${who}`;
+
+  const av = document.createElement('div');
+  av.className = 'cmsg-av';
+  av.textContent = who === 'bot' ? '🤖' : '😊';
+
+  const bbl = document.createElement('div');
+  bbl.className = 'cmsg-bbl';
+  bbl.textContent = text;
+
+  wrap.appendChild(av);
+  wrap.appendChild(bbl);
+  msgs.appendChild(wrap);
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    wrap.classList.add('show');
+    scroll();
+  }));
+}
+
+async function typing(ms = 1800) {
+  typRow.classList.add('show');
+  scroll();
+  await wait(ms);
+  typRow.classList.remove('show');
+}
+
+function flashBE(title, line1, line2, dur = 3200) {
+  const fl = document.getElementById('be-flash');
+  document.getElementById('be-title').textContent = title;
+  document.getElementById('be-line1').textContent = line1;
+  document.getElementById('be-line2').textContent = line2;
+  fl.classList.add('show');
+  setTimeout(() => fl.classList.remove('show'), dur);
+}
+
+function updateField(fieldId, valId, newVal, badgeId = null, green = false) {
+  const f = document.getElementById(fieldId);
+  const v = document.getElementById(valId);
+  if (v) {
+    v.classList.remove('pending');
+    v.textContent = newVal;
+    if (green) v.classList.add('green');
+  }
+  if (f) {
+    f.classList.add('flash');
+    setTimeout(() => f.classList.remove('flash'), 1800);
+  }
+  if (badgeId) {
+    setTimeout(() => document.getElementById(badgeId).classList.add('show'), 400);
+  }
+}
+
+// ============================================================
+// CONVERSATION SCRIPT
+// ============================================================
+async function startConv() {
+  await typing(1600);
+  await addMsg('bot',
+    'Hi Arjun! Welcome to Planet App.\n\nI can see you have a personalized Personal Loan offer — triggered by your upcoming travel plans and your excellent 2-year relationship with us!\n\nI\'ll help you complete this in just a few simple steps. 🙏');
+
+  await wait(1600);
+  await typing(1000);
+  await addMsg('bot',
+    'To get started:\n• How much would you like to borrow?\n• What loan tenure works for you?');
+
+  await wait(2800);
+  await addMsg('cust', 'I\'d like ₹6 lakhs for 36 months please.');
+
+  await wait(400);
+
+  // Update offer
+  offer.amount = 600000;
+  offer.tenure = 36;
+  offer.emi = emi(offer.amount, offer.rate, offer.tenure);
+
+  updateField('of-amount', 'v-amount', '₹6,00,000', null, true);
+  updateField('of-tenure', 'v-tenure', '36 months', null, true);
+  setTimeout(() => {
+    updateField('of-emi', 'v-emi', `₹${fmt(offer.emi)}/month`, null, true);
+    document.getElementById('ha-note').textContent = 'EMI calculated for your selection';
+  }, 700);
+
+  await typing(1400);
+  await addMsg('bot',
+    `Perfect! I've updated your offer in real-time:\n\n💰 Amount: ₹6,00,000\n📅 Tenure: 36 months\n📊 EMI: ₹${fmt(offer.emi)}/month\n\nYour current rate is 13.5% p.a. Does this work for you?`);
+
+  await wait(3200);
+  await addMsg('cust',
+    'The interest rate feels a bit high. I\'m getting better quotes from other lenders. Can you do something?');
+
+  await wait(600);
+  await typing(1100);
+  await addMsg('bot', 'Let me check what I can do for you... 🔍');
+
+  await wait(600);
+  flashBE('⚙️ Querying Offer Mart',
+    'Checking loyalty pricing grid...',
+    '✅ Special rate unlocked — A+ customer');
+
+  await wait(2200);
+  await typing(1400);
+
+  // Update rate
+  offer.rate = 13.0;
+  offer.emi = emi(offer.amount, offer.rate, offer.tenure);
+  updateField('of-rate', 'v-rate', '13.0% p.a. (−0.5%)', 'badge-rate', true);
+  setTimeout(() => updateField('of-emi', 'v-emi', `₹${fmt(offer.emi)}/month`, null, true), 500);
+
+  await addMsg('bot',
+    `Great news! 🎉\n\nAs a valued LTFS customer with 24 months of perfect repayments, you qualify for our exclusive Loyalty Rate:\n\n⭐ New Rate: 13.0% p.a. (saved 0.5%)\n📉 Revised EMI: ₹${fmt(offer.emi)}/month\n\nThis is exclusively for existing customers like you!`);
+
+  await wait(3800);
+  await addMsg('cust',
+    'That\'s better! Can you also waive the processing fee? I\'ve been with LTFS for 2 years with zero missed payments.');
+
+  await wait(600);
+  await typing(1000);
+  await addMsg('bot', 'Checking your eligibility for a processing fee waiver... ⚙️');
+
+  await wait(500);
+  flashBE('⚙️ Relationship Benefit Check',
+    'Validating 24-month repayment history...',
+    '✅ Fee waiver approved — Relationship benefit');
+
+  await wait(2600);
+  await typing(1400);
+
+  // Update fee
+  offer.fee = 0;
+  updateField('of-fee', 'v-fee', 'WAIVED ✅ (Saving ₹9,000)', 'badge-fee', true);
+
+  await addMsg('bot',
+    '✅ Done!\n\nYour 2-year track record and 100% on-time repayments qualify you for:\n\n🎁 Processing Fee: Fully Waived\n💰 You save: ₹9,000\n\nRelationship Benefit applied exclusively for you, Arjun.');
+
+  await wait(3800);
+  await addMsg('cust',
+    'This is perfect! Great rate, no processing fee. I\'m happy — let\'s proceed!');
+
+  await wait(700);
+  await typing(1200);
+  await addMsg('bot',
+    `Excellent! 🚀\n\nI'll complete your application using your existing LTFS profile — no new documents needed:\n\n✅ PAN & KYC — from Two-Wheeler Loan\n✅ Income — from verified bank data\n✅ Address — previously validated`);
+
+  await wait(2600);
+  await typing(1800);
+
+  // Loan approved
+  const stat = document.getElementById('o-status');
+  stat.classList.add('approved', 'show');
+
+  await addMsg('bot',
+    `🎊 Congratulations, Arjun!\n\nYour Personal Loan is approved!\n\n✅ Amount: ₹6,00,000\n✅ EMI: ₹${fmt(offer.emi)}/month @ 13.0% p.a.\n✅ Processing Fee: Waived\n\n💸 Funds will be in your account within 10 minutes!\n\nThank you for banking with L&T Finance. ✈️ Happy travels!`);
+
+  await wait(4500);
+  goScene(3);
+}
+
+// ============================================================
+// RESTART
+// ============================================================
+function restartDemo() {
+  // Reset state
+  convStarted = false;
+  offer.amount = 0; offer.tenure = 0; offer.rate = 13.5; offer.emi = 0; offer.fee = 9000;
+
+  // Reset chat
+  document.getElementById('chat-msgs').innerHTML = '';
+  document.getElementById('typing-row').classList.remove('show');
+  document.getElementById('be-flash').classList.remove('show');
+  document.getElementById('o-status').classList.remove('approved','show');
+  document.getElementById('badge-rate').classList.remove('show');
+  document.getElementById('badge-fee').classList.remove('show');
+
+  // Reset offer fields
+  const fields = {
+    'v-amount': ['— Pending selection', true],
+    'v-tenure': ['— Pending selection', true],
+    'v-rate':   ['13.5% p.a.', false],
+    'v-emi':    ['— Will calculate', true],
+    'v-fee':    ['1.5% (₹9,000)', false],
+  };
+  Object.entries(fields).forEach(([id, [txt, isPending]]) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = txt;
+      el.className = isPending ? 'of-val pending' : 'of-val';
+    }
+  });
+  document.getElementById('ha-note').textContent = 'Adjust via chat on the right';
+
+  // Reset nostradamus
+  document.querySelectorAll('.dpanel').forEach(p => p.classList.remove('show'));
+  document.querySelectorAll('.sitem').forEach(s => s.classList.remove('show'));
+  document.getElementById('travel-alert').classList.remove('show');
+  document.getElementById('offer-modal').classList.remove('show');
+  document.getElementById('repay-fill').style.width = '0%';
+  document.getElementById('wa-bubble').classList.remove('show');
+
+  clearInterval(liveGraphTimer);
+
+  goScene(0);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  goScene(0);
+});
+</script>
+</body>
+</html>
